@@ -1,0 +1,9 @@
+{
+    "title": "My smart home",
+    "refreshInterval": 30,
+    "rooms": ["Living room", "Kitchen", "Bedroom", "Bathroom"],
+    "notifications": {
+        "telegram": true,
+        "email": false
+    }
+}
