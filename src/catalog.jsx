@@ -7,6 +7,7 @@
  * - description: one sentence about it
  * - props(app): the fixed props
  * - options: the props that can be changed in the options panel ({ type: 'checkbox' | 'text' | 'number' | 'select', default, options })
+ * - optionChanged(name, value, options): called when an option changes; may change other options
  * - value / valueProp / changeProp: for controlled components: the initial value and the names of its props
  * - dialog: shown by a button, closed with onClose
  * - fill: the component fills the whole area (ObjectBrowser, FileBrowser)
@@ -120,6 +121,14 @@ import {
 const JsonConfigDemo = React.lazy(() =>
     import('./Components/JsonConfigDemo').then(module => ({ default: module.JsonConfigDemo })),
 );
+
+/** An object of every type that DialogSelectID can select in the demo */
+const SELECT_ID_EXAMPLES = {
+    state: '0_userdata.0.livingRoom.ceilingLight.on',
+    channel: 'admin.0.info',
+    device: '0_userdata.0.livingRoom.thermostat',
+    instance: 'system.adapter.admin.0',
+};
 
 const ADMIN_ICON =
     'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTIgMTJjMi4yMSAwIDQtMS43OSA0LTRzLTEuNzktNC00LTQtNCAxLjc5LTQgNCAxLjc5IDQgNCA0em0wIDJjLTIuNjcgMC04IDEuMzQtOCA0djJoMTZ2LTJjMC0yLjY2LTUuMzMtNC04LTR6Ii8+PC9zdmc+';
@@ -1133,13 +1142,19 @@ export function getCatalog(app) {
             description: 'Selection of one or more object IDs.',
             options: {
                 title: { type: 'text', default: '' },
-                selected: { type: 'text', default: '0_userdata.0.livingRoom.ceilingLight.on' },
+                selected: { type: 'text', default: SELECT_ID_EXAMPLES.state },
                 multiSelect: { type: 'checkbox' },
                 foldersFirst: { type: 'checkbox' },
                 showExpertButton: { type: 'checkbox', default: true },
                 expertMode: { type: 'checkbox' },
                 notEditable: { type: 'checkbox', default: true },
                 types: { type: 'select', options: ['state', 'channel', 'device', 'instance'], default: 'state' },
+            },
+            // preselect an object of the selected type
+            optionChanged: (name, value, options) => {
+                if (name === 'types') {
+                    options.selected = SELECT_ID_EXAMPLES[value] || '';
+                }
             },
             props: () => ({ socket, theme, themeName, themeType, lang, dialogName: 'demoSelectID' }),
             example: `<DialogSelectID
