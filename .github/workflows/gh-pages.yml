@@ -1,25 +1,39 @@
 name: Build and Deploy
-on: [push]
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
 jobs:
-  build-and-deploy:
-    concurrency: ci-${{ github.ref }} # Recommended if you intend to make multiple deployments in quick succession.
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout 🛎️
-        uses: actions/checkout@v3
-        
-      - uses: actions/setup-node@v2
-        with:
-          node-version: '14'
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Install and Build 🔧 # This example project is built using npm and outputs the result to the 'build' folder. Replace with the commands required to build your project, or remove this step entirely if your site is pre-built.
-        run: |
-          npm install
-          npm ci
-          CI=false PUBLIC_URL="." npm run build
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
 
-      - name: Deploy 🚀
-        uses: JamesIves/github-pages-deploy-action@v4.2.5
-        with:
-          branch: gh-pages # The branch the action should deploy to.
-          folder: build # The folder the action should deploy.
+            - name: Install and build
+              # There is no lockfile in the repository, so `npm ci` is not possible
+              run: |
+                  npm install
+                  npm run build
+
+            - name: Deploy to GitHub Pages
+              if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+              uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  branch: gh-pages
+                  folder: build
+                  clean: true
