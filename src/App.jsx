@@ -292,17 +292,19 @@ export class App extends GenericApp {
 
         if (entry.dialog) {
             const Comp = entry.component;
+            // A dialog calls e.g. onOk and then onClose: show every call since it was opened
             const onResult = name => (...args) => {
-                this.setState({ lastResult: `${name}(${args.map(arg => JSON.stringify(arg)).join(', ')})` });
-                if (name === 'onClose') {
-                    this.setState({ opened: false });
-                }
+                const call = `${name}(${args.map(arg => JSON.stringify(arg)).join(', ')})`;
+                this.setState(state => ({
+                    lastResult: state.lastResult ? `${state.lastResult}\n${call}` : call,
+                    opened: name === 'onClose' ? false : state.opened,
+                }));
             };
             return (
                 <Box>
                     <Button
                         variant="contained"
-                        onClick={() => this.setState({ opened: true })}
+                        onClick={() => this.setState({ opened: true, lastResult: undefined })}
                     >
                         {I18n.t('Open dialog')}
                     </Button>
