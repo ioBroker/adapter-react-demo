@@ -22,3 +22,15 @@ body {
     background-color: rgba(128, 128, 128, 0.6);
     border-radius: 3px;
 }
+
+/*
+ * The device type icon `Home` of @iobroker/gui-components <= 10.4.18 has no stroke:
+ * its path only has the class `stOff`, which no style sheet defines, so it is invisible.
+ * Remove this rule when the fix (ioBroker/adapter-react-v5) is released.
+ */
+svg .stOff {
+    stroke: currentColor;
+    stroke-width: 12;
+    stroke-linejoin: round;
+    stroke-miterlimit: 10;
+}
