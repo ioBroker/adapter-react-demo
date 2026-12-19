@@ -1,0 +1,30 @@
+{
+    "___settings": {
+        "reloadOnSleep": 0,
+        "darkReloadScreen": false
+    },
+    "Main": {
+        "settings": {
+            "style": {
+                "background_class": ""
+            },
+            "theme": "redmond",
+            "sizex": "1024",
+            "sizey": "768"
+        },
+        "widgets": {
+            "w00001": {
+                "tpl": "tplValueFloat",
+                "data": {
+                    "oid": "0_userdata.0.livingRoom.thermostat.actual",
+                    "is_comma": "true",
+                    "digits": "1"
+                },
+                "style": {
+                    "left": "20px",
+                    "top": "20px"
+                }
+            }
+        }
+    }
+}
