@@ -214,7 +214,10 @@ export class App extends GenericApp {
     }
 
     setOption(name, value) {
-        this.setState({ options: { ...this.state.options, [name]: value } });
+        const options = { ...this.state.options, [name]: value };
+        // an entry may adapt other options, e.g. the selected ID to the selected type
+        getCatalog(this)[this.state.component]?.optionChanged?.(name, value, options);
+        this.setState({ options });
     }
 
     renderOption(name, option) {
